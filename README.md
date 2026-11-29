@@ -6,7 +6,7 @@ A small warehouse management application: a 5×5 storage grid, pallet load/unloa
 - **API repository:** [`warehouse-api`](https://github.com/Rup321/warehouse-api) — Django REST Framework. See its [`README.md`](https://github.com/Rup321/warehouse-api/blob/main/README.md) for backend setup.
 - **Design decisions, architecture, assumptions:** [`DESIGN.md`](./DESIGN.md)
 - **AI usage disclosure:** [`AI_USAGE.md`](./AI_USAGE.md)
-- **Hosted demo:** not yet deployed — see "Known limitations" below.
+- **Hosted demo:** UI on Vercel, API + Postgres on Render — see "Hosting" below for URLs once deployed.
 
 ## Runtime
 
@@ -67,8 +67,16 @@ This runs `playwright test`. It needs both servers already running (the suite do
 
 Known gaps: no test covers concurrent load attempts racing for the same location (covered by backend unit tests instead, see the API repo), and no test exercises password-reset end-to-end beyond the API response.
 
+## Hosting (Vercel)
+
+`vercel.json` adds the SPA rewrite Vite's static output needs (without it, a direct link to e.g. `/dashboard` 404s on Vercel's static host, since there's no server-side router).
+
+1. On [vercel.com](https://vercel.com), **Add New → Project**, import this repo. Vercel auto-detects the Vite preset (build command `npm run build`, output `dist`).
+2. In Project Settings → Environment Variables, add `VITE_API_BASE_URL` pointing at the deployed Render API URL (see the API repo's README for Render setup).
+3. Deploy. Once you have the resulting `https://*.vercel.app` URL, go back to the Render service and set its `CORS_ALLOWED_ORIGINS` env var to that URL, then redeploy the API.
+
 ## Known limitations
 
-- **Hosting**: not yet deployed to a public HTTPS URL. The app is fully functional locally; deployment (free-tier UI host + free-tier API/DB host) is planned but not complete as of this commit.
+- **Cold starts**: Render's free web service spins down after ~15 minutes idle; the first API request after that takes ~30-60s. Vercel's static hosting has no equivalent cold start.
 - **Bundle size**: the production build is a single ~1MB JS chunk (Mantine + Recharts); code-splitting would reduce this but wasn't necessary for this scope.
 - See `DESIGN.md` for assumptions, validation rules, and deferred work.
